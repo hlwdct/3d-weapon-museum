@@ -5,6 +5,25 @@
     <title>Detailed 3D Weapon Museum!</title>
     <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
     <script>
+      // 폰 움직임 인식 허락 (iOS용) & 시작 버튼
+      window.onload = function() {
+        var startMenu = document.getElementById('startMenu');
+        var startBtn = document.getElementById('startBtn');
+        if(startBtn) {
+          startBtn.addEventListener('click', function() {
+            // 자이로스코프(폰 회전) 권한 요청!
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+              DeviceOrientationEvent.requestPermission()
+                .then(function(permissionState) {
+                  console.log("Device rotation " + permissionState);
+                })
+                .catch(console.error);
+            }
+            startMenu.style.display = 'none';
+          });
+        }
+      };
+
       // 🚀 총쏘기 마법 스크립트! 클릭하면 빛의 총알이 나갑니다!
       AFRAME.registerComponent('shooter', {
         init: function () {
@@ -55,6 +74,14 @@
     </script>
   </head>
   <body>
+    <!-- 스마트폰 센서를 켜기 위한 마법의 시작 화면! -->
+    <div id="startMenu" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+      <h1 style="color:#00FFFF; font-family:sans-serif; text-align:center; padding:20px;">Weapon Museum 3D</h1>
+      <button id="startBtn" style="font-size:30px; font-weight:bold; padding:20px 40px; background:#FF0000; color:#FFF; border:2px solid #FFF; border-radius:15px; cursor:pointer; box-shadow: 0 0 20px #FF0000;">
+        START GAME!
+      </button>
+    </div>
+
     <!-- shooter 컴포넌트를 씬에 부착! -->
     <a-scene background="color: #0d1117" shooter>
       <a-assets>
