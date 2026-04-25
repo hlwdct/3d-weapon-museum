@@ -64,6 +64,56 @@
         }
       });
 
+      // 🏃‍♂️ 폰에서 누르고 있으면 앞으로 전진하는 마법 (5배 더 빠르게!)
+      AFRAME.registerComponent('mobile-walk', {
+        init: function() {
+          var el = this.el;
+          var walking = false;
+          
+          var walkBtn = document.createElement('button');
+          walkBtn.innerHTML = "WALK FORWARD 🚀";
+          walkBtn.style.position = 'fixed';
+          walkBtn.style.bottom = '40px';
+          walkBtn.style.left = '50%';
+          walkBtn.style.transform = 'translateX(-50%)';
+          walkBtn.style.padding = '20px 40px';
+          walkBtn.style.fontSize = '24px';
+          walkBtn.style.fontWeight = 'bold';
+          walkBtn.style.background = 'rgba(0, 255, 0, 0.5)';
+          walkBtn.style.color = '#FFF';
+          walkBtn.style.border = '4px solid #FFF';
+          walkBtn.style.borderRadius = '20px';
+          walkBtn.style.zIndex = '8888';
+          walkBtn.style.userSelect = 'none';
+          
+          function startWalk(e) { e.preventDefault(); e.stopPropagation(); walking = true; }
+          function stopWalk(e) { e.preventDefault(); e.stopPropagation(); walking = false; }
+          
+          walkBtn.addEventListener('touchstart', startWalk);
+          walkBtn.addEventListener('touchend', stopWalk);
+          walkBtn.addEventListener('mousedown', startWalk);
+          walkBtn.addEventListener('mouseup', stopWalk);
+          walkBtn.addEventListener('click', stopWalk);
+          
+          document.body.appendChild(walkBtn);
+          
+          this.walkBtn = walkBtn;
+          this.getWalking = function() { return walking; };
+        },
+        tick: function() {
+          if (this.getWalking()) {
+            var cam3D = this.el.object3D;
+            var direction = new THREE.Vector3();
+            cam3D.getWorldDirection(direction);
+            direction.y = 0; // 바닥에 붙어서 이동
+            direction.normalize();
+            // 5배 속도! (-0.4 units per frame)
+            direction.multiplyScalar(-0.4); 
+            cam3D.position.add(direction);
+          }
+        }
+      });
+
       // 🚀 총쏘기 마법 스크립트! 클릭하면 빛의 총알이 나갑니다!
       AFRAME.registerComponent('shooter', {
         init: function () {
@@ -139,7 +189,7 @@
 
       <a-entity position="0 1.6 40">
         <!-- 이제 빠르게 걸을 수 있게 fly 제거, 그리고 직접 무기를 듭니다! -->
-        <a-camera look-controls wasd-controls footsteps position="0 0 0">
+        <a-camera look-controls wasd-controls="acceleration: 400" footsteps mobile-walk position="0 0 0">
           <a-cursor color="#FFF"></a-cursor>
           
           <!-- 내 손에 들려있는 무기! (클릭 시 뒤로 튕기는 반동 모션) -->
