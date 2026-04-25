@@ -107,8 +107,8 @@
             cam3D.getWorldDirection(direction);
             direction.y = 0; // 바닥에 붙어서 이동
             direction.normalize();
-            // 5배 속도! (-0.4 units per frame)
-            direction.multiplyScalar(-0.4); 
+            // 너무 빠르지 않게 조절! (-0.1 units per frame)
+            direction.multiplyScalar(-0.1); 
             cam3D.position.add(direction);
           }
         }
@@ -189,7 +189,7 @@
 
       <a-entity position="0 1.6 40">
         <!-- 이제 빠르게 걸을 수 있게 fly 제거, 그리고 직접 무기를 듭니다! -->
-        <a-camera look-controls wasd-controls="acceleration: 400" footsteps mobile-walk position="0 0 0">
+        <a-camera look-controls wasd-controls="acceleration: 150" footsteps mobile-walk position="0 0 0">
           <a-cursor color="#FFF"></a-cursor>
           
           <!-- 내 손에 들려있는 무기! (클릭 시 뒤로 튕기는 반동 모션) -->
