@@ -105,7 +105,7 @@
             var cam3D = this.el.object3D;
             var direction = new THREE.Vector3();
             cam3D.getWorldDirection(direction);
-            direction.y = 0; // 바닥에 붙어서 이동
+            // direction.y = 0; // 이제 하늘로 날아오를 수 있게 y축 잠금 해제!
             direction.normalize();
             // 너무 빠르지 않게 조절! (-0.1 units per frame)
             direction.multiplyScalar(-0.1); 
@@ -173,23 +173,93 @@
     </div>
 
     <!-- shooter 컴포넌트를 씬에 부착! -->
-    <a-scene background="color: #0d1117" shooter>
+    <a-scene background="color: #87CEEB" shooter>
       <a-assets>
         <audio id="war-song" src="https://upload.wikimedia.org/wikipedia/commons/7/70/Gustav_Holst_-_the_planets%2C_op._32_-_i._mars%2C_the_bringer_of_war.ogg" preload="auto"></audio>
       </a-assets>
 
       <a-sound src="#war-song" autoplay="true" loop="true" position="0 2 0"></a-sound>
 
-      <a-light type="ambient" color="#222"></a-light>
-      <a-light type="directional" position="-1 2 1" intensity="0.5" color="#FFF"></a-light>
+      <!-- 밝은 불빛! -->
+      <a-light type="ambient" color="#DDDDDD"></a-light>
+      <a-light type="directional" position="-1 2 1" intensity="0.8" color="#FFF"></a-light>
 
-      <a-sky color="#050a1f"></a-sky> 
-      <a-plane position="0 0 0" rotation="-90 0 0" width="300" height="300" color="#2c3e50" roughness="0.8"></a-plane>
+      <!-- 맑은 하늘과 밝은 바닥 -->
+      <a-sky color="#87CEEB"></a-sky> 
+      <a-plane position="0 0 0" rotation="-90 0 0" width="300" height="300" color="#EAEAEA" roughness="0.8"></a-plane>
+
+      <!-- ================== 7개의 공중 층 (7 FLOORS) ================== -->
+      <a-entity id="seven-floors">
+        <!-- Floor 2 -->
+        <a-plane position="0 15 0" rotation="-90 0 0" width="80" height="80" color="#FFFFFF" material="opacity: 0.5; transparent: true"></a-plane>
+        <a-text value="FLOOR 2" position="0 15.5 35" color="#111" scale="15 15 15" align="center" rotation="0 180 0"></a-text>
+        <!-- Floor 3 -->
+        <a-plane position="0 30 0" rotation="-90 0 0" width="80" height="80" color="#FFFACD" material="opacity: 0.5; transparent: true"></a-plane>
+        <a-text value="FLOOR 3" position="0 30.5 35" color="#111" scale="15 15 15" align="center" rotation="0 180 0"></a-text>
+        <!-- Floor 4 -->
+        <a-plane position="0 45 0" rotation="-90 0 0" width="80" height="80" color="#E0FFFF" material="opacity: 0.5; transparent: true"></a-plane>
+        <a-text value="FLOOR 4" position="0 45.5 35" color="#111" scale="15 15 15" align="center" rotation="0 180 0"></a-text>
+        <!-- Floor 5 -->
+        <a-plane position="0 60 0" rotation="-90 0 0" width="80" height="80" color="#FFB6C1" material="opacity: 0.5; transparent: true"></a-plane>
+        <a-text value="FLOOR 5" position="0 60.5 35" color="#111" scale="15 15 15" align="center" rotation="0 180 0"></a-text>
+        <!-- Floor 6 -->
+        <a-plane position="0 75 0" rotation="-90 0 0" width="80" height="80" color="#D8BFD8" material="opacity: 0.5; transparent: true"></a-plane>
+        <a-text value="FLOOR 6" position="0 75.5 35" color="#111" scale="15 15 15" align="center" rotation="0 180 0"></a-text>
+        <!-- Floor 7 -->
+        <a-plane position="0 90 0" rotation="-90 0 0" width="80" height="80" color="#FFD700" material="opacity: 0.8; transparent: true"></a-plane>
+        <a-text value="FLOOR 7 (TOP!)" position="0 90.5 35" color="#111" scale="15 15 15" align="center" rotation="0 180 0"></a-text>
+        
+        <!-- Elevator Pillars / 기둥 -->
+        <a-cylinder position="-35 45 -35" radius="1" height="90" color="#FFF"></a-cylinder>
+        <a-cylinder position="35 45 -35" radius="1" height="90" color="#FFF"></a-cylinder>
+        <a-cylinder position="-35 45 35" radius="1" height="90" color="#FFF"></a-cylinder>
+        <a-cylinder position="35 45 35" radius="1" height="90" color="#FFF"></a-cylinder>
+        
+        <!-- 하늘을 날 수 있다는 안내 문구 -->
+        <a-text value="Tip: Look UP to FLY!" position="0 5 -20" color="#FF0000" scale="15 15 15" align="center"></a-text>
+      </a-entity>
+      <!-- ======================================================== -->
+
+      <!-- ================== 푸드 코트 (FOOD SHOP) ================== -->
+      <a-entity position="25 0 20" rotation="0 -45 0">
+        <!-- 상점 지붕 -->
+        <a-box position="0 4 0" width="8" height="0.5" depth="4" color="#FF4500"></a-box>
+        <!-- 상점 기둥 -->
+        <a-cylinder position="-3.5 2 -1.5" radius="0.2" height="4" color="#FFF"></a-cylinder>
+        <a-cylinder position="3.5 2 -1.5" radius="0.2" height="4" color="#FFF"></a-cylinder>
+        <a-cylinder position="-3.5 2 1.5" radius="0.2" height="4" color="#FFF"></a-cylinder>
+        <a-cylinder position="3.5 2 1.5" radius="0.2" height="4" color="#FFF"></a-cylinder>
+        
+        <!-- 계산대 (테이블) -->
+        <a-box position="0 1.2 1" width="8" height="2.4" depth="1.5" color="#8B4513"></a-box>
+        <a-text value="MAGIC FOOD SHOP" position="0 4.5 0" align="center" color="#FFD700" scale="4 4 4"></a-text>
+
+        <!-- 피자 -->
+        <a-cylinder position="-2 2.45 1" radius="0.8" height="0.1" color="#FFCC00"></a-cylinder>
+        <a-cylinder position="-2 2.5 1" radius="0.7" height="0.05" color="#FF0000"></a-cylinder> <!-- 페퍼로니 소스 -->
+
+        <!-- 햄버거 -->
+        <a-sphere position="0 2.6 1" radius="0.3" color="#D2691E"></a-sphere>
+        <a-cylinder position="0 2.5 1" radius="0.35" height="0.1" color="#228B22"></a-cylinder> <!-- 양상추 -->
+        <a-cylinder position="0 2.4 1" radius="0.32" height="0.1" color="#A52A2A"></a-cylinder> <!-- 고기 -->
+
+        <!-- 소다/음료수 -->
+        <a-cylinder position="2 2.7 1" radius="0.25" height="0.6" color="#0000FF"></a-cylinder>
+        <a-cylinder position="2 3.1 1.1" radius="0.05" height="0.4" color="#FFF" rotation="20 0 0"></a-cylinder> <!-- 빨대 -->
+
+        <!-- 손님 (음식 점원 방방 뛰는 모습) -->
+        <a-entity position="0 0 -1" animation="property: position; dir: alternate; to: 0 0.5 -1; loop: true; dur: 300">
+          <a-box position="0 0.5 0" width="0.6" height="1" depth="0.4" color="#FFFF00"></a-box>
+          <a-box position="0 1.5 0" width="0.8" height="1" depth="0.4" color="#FF0000"></a-box>
+          <a-box position="0 2.3 0" width="0.6" height="0.6" depth="0.6" color="#FFDAB9"></a-box>
+        </a-entity>
+      </a-entity>
+      <!-- ======================================================== -->
       <a-plane position="0 0.05 0" rotation="-90 0 0" width="8" height="200" color="#8b0000"></a-plane>
 
       <a-entity position="0 1.6 40">
-        <!-- 이제 빠르게 걸을 수 있게 fly 제거, 그리고 직접 무기를 듭니다! -->
-        <a-camera look-controls wasd-controls="acceleration: 150" footsteps mobile-walk position="0 0 0">
+        <!-- 하늘로 날아오를 수 있게 fly 주기! -->
+        <a-camera look-controls wasd-controls="acceleration: 150; fly: true" footsteps mobile-walk position="0 0 0">
           <a-cursor color="#FFF"></a-cursor>
           
           <!-- 내 손에 들려있는 무기! (클릭 시 뒤로 튕기는 반동 모션) -->
