@@ -2,156 +2,290 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Awesome 3D Weapon Museum!</title>
+    <title>Detailed 3D Weapon Museum!</title>
     <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   </head>
   <body>
-    <!-- 씬(Scene) 생성 -->
-    <a-scene>
+    <a-scene background="color: #0d1117">
       <a-assets>
         <audio id="war-song" src="https://upload.wikimedia.org/wikipedia/commons/7/70/Gustav_Holst_-_the_planets%2C_op._32_-_i._mars%2C_the_bringer_of_war.ogg" preload="auto"></audio>
       </a-assets>
 
       <a-sound src="#war-song" autoplay="true" loop="true" position="0 2 0"></a-sound>
 
-      <!-- 하늘과 짱커진 바닥 -->
-      <a-sky color="#87CEEB"></a-sky> 
-      <a-plane position="0 0 0" rotation="-90 0 0" width="300" height="300" color="#F4A460"></a-plane> 
+      <!-- 조명 (더 반짝이고 멋지게!) -->
+      <a-light type="ambient" color="#222"></a-light>
+      <a-light type="directional" position="-1 2 1" intensity="0.5" color="#FFF"></a-light>
 
-      <!-- 처음에 시작할 때 뒤에서 전체를 볼 수 있게 카메라 위치 이동! -->
+      <!-- 빛을 돋보이게 하는 어두운 환경 -->
+      <a-sky color="#050a1f"></a-sky> <!-- 진한 우주/바닷속 느낌 -->
+      <a-plane position="0 0 0" rotation="-90 0 0" width="300" height="300" color="#2c3e50" roughness="0.8"></a-plane>
+      
+      <!-- 멋진 레드 카펫! -->
+      <a-plane position="0 0.05 0" rotation="-90 0 0" width="8" height="200" color="#8b0000"></a-plane>
+
       <a-entity position="0 1.6 40">
-        <a-camera look-controls wasd-controls position="0 0 0">
-          <a-cursor></a-cursor>
-        </a-camera>
+        <a-camera look-controls wasd-controls position="0 0 0"></a-camera>
       </a-entity>
 
-      <!-- 박물관 벽 (엄~~청 거대해진 초콜릿 나무색!) -->
-      <a-box position="0 10 -50" width="100" height="20" depth="1" color="#8B4513"></a-box> <!-- 앞 벽 -->
-      <a-box position="0 10 50" width="100" height="20" depth="1" color="#8B4513"></a-box> <!-- 뒷 벽 -->
-      <a-box position="-50 10 0" width="1" height="20" depth="100" color="#8B4513"></a-box> <!-- 왼쪽 벽 -->
-      <a-box position="50 10 0" width="1" height="20" depth="100" color="#8B4513"></a-box> <!-- 오른쪽 벽 -->
+      <!-- 박물관 벽 (고급스러운 어두운 색) -->
+      <a-box position="0 10 -50" width="100" height="20" depth="2" color="#1a252c"></a-box> 
+      <a-box position="0 10 50" width="100" height="20" depth="2" color="#1a252c"></a-box> 
+      <a-box position="-50 10 0" width="2" height="20" depth="100" color="#1a252c"></a-box> 
+      <a-box position="50 10 0" width="2" height="20" depth="100" color="#1a252c"></a-box> 
 
-      <!-- 무기 전시대 (아주 넓은 곳에 배치!) ------------------------------------------------ -->
-
-      <!-- 1. 스나이퍼 (SNIPER) -->
+      <!-- 1. 스나이퍼 (SNIPER) - 엄청난 디테일 추가! -->
       <a-entity position="-30 0 -30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Sniper" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5000; easing: linear">
-          <a-box width="2" height="0.15" depth="0.1" color="#222"></a-box> 
-          <a-box position="-0.8 -0.15 0" width="0.4" height="0.3" depth="0.1" color="#5C4033"></a-box> 
-          <a-cylinder position="0.2 0.2 0" radius="0.05" height="0.6" rotation="0 0 90" color="#111"></a-cylinder> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder> <!-- 금테두리 -->
+        <a-light type="point" distance="15" intensity="1.5" color="#FFF" position="0 3 0"></a-light>
+        <a-text value="Sniper" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 6000; easing: linear">
+          <a-cylinder radius="0.06" height="3" rotation="0 0 90" color="#111" metalness="0.8"></a-cylinder> <!-- 총열 -->
+          <a-box position="1.6 0 0" width="0.2" height="0.15" depth="0.15" color="#222"></a-box> <!-- 소염기 -->
+          <a-box position="0 -0.1" width="1.2" height="0.2" depth="0.15" color="#5C4033"></a-box> <!-- 본체 -->
+          <a-box position="-0.8 -0.2 0" width="0.6" height="0.4" depth="0.15" color="#5C4033"></a-box> <!-- 개머리판 -->
+          <a-box position="-0.7 0.05 0" width="0.3" height="0.15" depth="0.16" color="#222"></a-box> <!-- 뺨 받침대 -->
+          <a-box position="0.2 0.15 0" width="0.5" height="0.1" depth="0.08" color="#111"></a-box> <!-- 스코프 지지대 -->
+          <a-cylinder position="0.2 0.3 0" radius="0.08" height="1" rotation="0 0 90" color="#111" metalness="0.5"></a-cylinder> <!-- 스코프 -->
+          <a-cylinder position="0.7 0.3 0" radius="0.1" height="0.1" rotation="0 0 90" color="#87CEEB"></a-cylinder> <!-- 푸른 렌즈 -->
+          <a-cylinder position="-0.3 0.3 0" radius="0.08" height="0.1" rotation="0 0 90" color="#87CEEB"></a-cylinder>
+          <a-cylinder position="1.2 -0.4 0.2" radius="0.02" height="0.6" rotation="30 0 20" color="#111"></a-cylinder> <!-- 양각대 -->
+          <a-cylinder position="1.2 -0.4 -0.2" radius="0.02" height="0.6" rotation="-30 0 20" color="#111"></a-cylinder>
+          <a-box position="-0.3 -0.3 0" width="0.1" height="0.2" depth="0.05" color="#000"></a-box> <!-- 방아쇠 -->
         </a-entity>
       </a-entity>
 
       <!-- 2. 알피지 (RPG) -->
       <a-entity position="-10 0 -30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="RPG" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4500; easing: linear">
-          <a-cylinder radius="0.1" height="1.8" rotation="0 0 90" color="#4F7942"></a-cylinder> 
-          <a-cone position="0.9 0 0" radius-bottom="0.2" radius-top="0" height="0.5" rotation="0 0 -90" color="#FF0000"></a-cone> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FF5555" position="0 3 0"></a-light>
+        <a-text value="Bazooka RPG" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5000; easing: linear">
+          <a-cylinder radius="0.15" height="2.5" rotation="0 0 90" color="#4F7942" metalness="0.3"></a-cylinder> <!-- 메인 튜브 -->
+          <a-cylinder position="-1.2 0 0" radius="0.18" height="0.3" rotation="0 0 90" color="#333"></a-cylinder> <!-- 튜브 뒷부분 -->
+          <a-cylinder position="1.2 0 0" radius="0.18" height="0.1" rotation="0 0 90" color="#333"></a-cylinder>
+          <a-cylinder position="0 -0.3 0" radius="0.04" height="0.4" color="#8B4513"></a-cylinder> <!-- 손잡이 1 -->
+          <a-cylinder position="0.5 -0.3 0" radius="0.04" height="0.4" color="#8B4513"></a-cylinder> <!-- 손잡이 2 -->
+          <a-box position="0.2 0.25 0" width="0.2" height="0.3" depth="0.1" color="#111"></a-box> <!-- 조준경 베이스 -->
+          <a-cylinder position="0.2 0.4 0" radius="0.05" height="0.4" rotation="0 0 90" color="#222"></a-cylinder>
+          <a-cylinder position="1.4 0 0" radius="0.12" height="0.4" rotation="0 0 90" color="#C0C0C0"></a-cylinder> <!-- 탄두 결합부 -->
+          <a-cone position="1.8 0 0" radius-bottom="0.25" radius-top="0" height="0.8" rotation="0 0 -90" color="#FF0000"></a-cone> <!-- 폭탄 -->
+          <a-cone position="2.2 0 0" radius-bottom="0.08" radius-top="0" height="0.2" rotation="0 0 -90" color="#FFD700"></a-cone> <!-- 뾰족한 앞부분 -->
         </a-entity>
       </a-entity>
 
       <!-- 3. AK47 -->
       <a-entity position="10 0 -30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="AK47" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5200; easing: linear">
-          <a-box width="1.2" height="0.15" depth="0.1" color="#222"></a-box>
-          <a-box position="-0.6 -0.15 0" width="0.3" height="0.3" depth="0.1" color="#8B4513"></a-box> 
-          <a-box position="0.2 -0.2 0" width="0.1" height="0.3" depth="0.05" rotation="0 0 20" color="#333"></a-box> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FFAA00" position="0 3 0"></a-light>
+        <a-text value="AK-47" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5500; easing: linear">
+          <a-box width="1" height="0.2" depth="0.1" color="#222" metalness="0.6"></a-box> <!-- 바디 -->
+          <a-cylinder position="0 0.1 0" radius="0.05" height="1" rotation="0 0 90" color="#333"></a-cylinder> <!-- 먼지 덮개 -->
+          <a-box position="-0.7 -0.1 0" width="0.5" height="0.25" depth="0.1" color="#8B4513"></a-box> <!-- 개머리판 -->
+          <a-box position="-0.4 -0.3 0" width="0.15" height="0.3" depth="0.08" rotation="0 0 15" color="#8B4513"></a-box> <!-- 손잡이 -->
+          <a-cylinder position="0.8 0.05 0" radius="0.03" height="0.8" rotation="0 0 90" color="#111"></a-cylinder> <!-- 총신 -->
+          <a-cylinder position="0.6 0.12 0" radius="0.04" height="0.5" rotation="0 0 90" color="#8B4513"></a-cylinder> <!-- 가스 튜브 -->
+          <a-box position="1.1 0.1 0" width="0.05" height="0.1" depth="0.02" color="#111"></a-box> <!-- 가늠자 -->
+          <a-box position="0.2 -0.2 0" width="0.15" height="0.3" depth="0.08" rotation="0 0 10" color="#333"></a-box> <!-- 휜 탄창 1 -->
+          <a-box position="0.26 -0.4 0" width="0.15" height="0.3" depth="0.08" rotation="0 0 25" color="#333"></a-box> <!-- 휜 탄창 2 -->
         </a-entity>
       </a-entity>
 
       <!-- 4. 크로스보우 (CROSSBOW) -->
       <a-entity position="30 0 -30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Crossbow" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4800; easing: linear">
-          <a-box width="1.2" height="0.1" depth="0.1" color="#654321"></a-box> 
-          <a-box position="0.4 0 0" width="0.1" height="0.1" depth="1.2" color="#A0522D"></a-box> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#8FBC8F" position="0 3 0"></a-light>
+        <a-text value="Crossbow" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 6500; easing: linear">
+          <a-box position="0 0 0" width="1.6" height="0.12" depth="0.15" color="#5C4033"></a-box> <!-- 몸통 -->
+          <a-box position="-0.7 -0.1 0" width="0.2" height="0.3" depth="0.15" color="#3E2723"></a-box> <!-- 견착부 -->
+          <a-box position="0.5 0 0.5" width="0.1" height="0.05" depth="1" rotation="0 25 0" color="#222"></a-box> <!-- 활대 1 -->
+          <a-box position="0.5 0 -0.5" width="0.1" height="0.05" depth="1" rotation="0 -25 0" color="#222"></a-box> <!-- 활대 2 -->
+          <a-cylinder position="0.2 0 0.5" radius="0.01" height="1.1" rotation="90 -30 0" color="#FFF"></a-cylinder> <!-- 활시위 1 -->
+          <a-cylinder position="0.2 0 -0.5" radius="0.01" height="1.1" rotation="90 30 0" color="#FFF"></a-cylinder> <!-- 활시위 2 -->
+          <a-cylinder position="0.4 0.1 0" radius="0.02" height="1.2" rotation="0 0 90" color="#8B4513"></a-cylinder> <!-- 장전된 화살 -->
+          <a-cone position="1.0 0.1 0" radius-bottom="0.03" radius-top="0" height="0.1" rotation="0 0 -90" color="#C0C0C0"></a-cone> <!-- 화살촉 -->
+          <a-box position="-0.1 0.15 0" width="0.1" height="0.05" depth="0.01" color="#FF0000"></a-box> <!-- 깃털 -->
+          <a-box position="-0.1 0.1 0.05" width="0.1" height="0.01" depth="0.05" color="#FF0000"></a-box> <!-- 깃털 -->
+          <a-box position="-0.1 0.15 0" width="0.2" height="0.05" depth="0.05" color="#111"></a-box> <!-- 조준기 베이스 -->
+          <a-cylinder position="-0.1 0.25 0" radius="0.04" height="0.4" rotation="0 0 90" color="#111"></a-cylinder> <!-- 조준기 -->
         </a-entity>
       </a-entity>
 
       <!-- 5. 카타나 (KATANA) -->
       <a-entity position="-30 0 0">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Katana" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4000; easing: linear">
-          <a-entity rotation="0 0 45">
-            <a-box width="1.6" height="0.05" depth="0.02" color="#DDD"></a-box> 
-            <a-box position="-0.8 0 0" width="0.4" height="0.08" depth="0.08" color="#111"></a-box> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FFF" position="0 3 0"></a-light>
+        <a-text value="Katana" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 2 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4000; easing: linear">
+          <a-entity rotation="20 0 30">
+            <a-box position="0.5 0 0" width="1.6" height="0.08" depth="0.02" color="#E0E0E0" metalness="1" roughness="0.2"></a-box> <!-- 날 -->
+            <a-cone position="1.3 0.03 0" radius-bottom="0.04" radius-top="0" height="0.15" rotation="0 0 -90" color="#E0E0E0" metalness="1"></a-cone> <!-- 각진 칼끝 -->
+            <a-cylinder position="-0.3 0 0" radius="0.1" height="0.05" rotation="90 0 0" color="#FFD700" metalness="0.8"></a-cylinder> <!-- 코등이(츠바) -->
+            <a-box position="-0.7 0 0" width="0.8" height="0.06" depth="0.04" color="#000"></a-box> <!-- 손잡이 기본 바탕 -->
+            <a-box position="-0.5 0 0" width="0.05" height="0.07" depth="0.05" rotation="45 0 0" color="#8B0000"></a-box> <!-- 붉은 매듭 무늬 -->
+            <a-box position="-0.7 0 0" width="0.05" height="0.07" depth="0.05" rotation="45 0 0" color="#8B0000"></a-box>
+            <a-box position="-0.9 0 0" width="0.05" height="0.07" depth="0.05" rotation="45 0 0" color="#8B0000"></a-box>
+            <a-box position="-1.1 0 0" width="0.05" height="0.08" depth="0.06" color="#FFD700" metalness="0.8"></a-box> <!-- 끝 장식 -->
           </a-entity>
         </a-entity>
       </a-entity>
 
       <!-- 6. 샷건 (SHOT GUN) -->
       <a-entity position="30 0 0">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Shotgun" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5500; easing: linear">
-          <a-cylinder position="0.2 0.05 0" radius="0.06" height="1" rotation="0 0 90" color="#333"></a-cylinder> 
-          <a-cylinder position="0.2 -0.05 0" radius="0.06" height="1" rotation="0 0 90" color="#333"></a-cylinder> 
-          <a-box position="-0.5 -0.1 0" width="0.4" height="0.2" depth="0.15" color="#5C4033"></a-box>
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FF8C00" position="0 3 0"></a-light>
+        <a-text value="Double Shotgun" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5800; easing: linear">
+          <a-box position="-0.1 0 0" width="0.6" height="0.2" depth="0.15" color="#111"></a-box> <!-- 탄알집 부분 -->
+          <a-cylinder position="0.5 0.05 0.04" radius="0.06" height="1" rotation="0 0 90" color="#333" metalness="0.6"></a-cylinder> <!-- 총열 1 -->
+          <a-cylinder position="0.5 0.05 -0.04" radius="0.06" height="1" rotation="0 0 90" color="#333" metalness="0.6"></a-cylinder> <!-- 총열 2 -->
+          <a-cylinder position="0.4 -0.05 0" radius="0.05" height="0.8" rotation="0 0 90" color="#222"></a-cylinder> <!-- 아래쪽 튜브 -->
+          <a-box position="0.3 -0.05 0" width="0.3" height="0.15" depth="0.12" color="#8B4513" roughness="0.9"></a-box> <!-- 펌프 손잡이 -->
+          <a-box position="0.3 -0.1 0" width="0.2" height="0.05" depth="0.1" color="#5C4033"></a-box> <!-- 펌프 보조 -->
+          <a-box position="-0.7 -0.1 0" width="0.6" height="0.25" depth="0.12" color="#8B4513"></a-box> <!-- 나무 개머리판 -->
+          <a-box position="-0.3 -0.2 0" width="0.15" height="0.2" depth="0.1" rotation="0 0 20" color="#8B4513"></a-box> <!-- 방아쇠 손잡이 -->
+          <a-sphere position="0.95 0.12 0" radius="0.02" color="#FFF"></a-sphere> <!-- 가늠쇠 -->
         </a-entity>
       </a-entity>
 
-      <!-- 7. 머스킷 (MUSKET / MISCOT) -->
+      <!-- 7. 머스킷 (MISCOT) -->
       <a-entity position="-30 0 30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Musket" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5000; easing: linear">
-          <a-cylinder position="0.3 0 0" radius="0.04" height="1.8" rotation="0 0 90" color="#555"></a-cylinder> 
-          <a-box position="-0.7 -0.1 0" width="0.5" height="0.15" depth="0.1" color="#8B4513"></a-box> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FFD700" position="0 3 0"></a-light>
+        <a-text value="Antique Musket" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 6200; easing: linear">
+          <a-box position="0 -0.05 0" width="1.6" height="0.1" depth="0.08" color="#654321"></a-box> <!-- 긴 나무 지지대 -->
+          <a-box position="-0.8 -0.15 0" width="0.6" height="0.2" depth="0.08" color="#654321"></a-box> <!-- 개머리판 -->
+          <a-cylinder position="0.3 0.05 0" radius="0.04" height="2" rotation="0 0 90" color="#C0C0C0" metalness="0.9"></a-cylinder> <!-- 길고 빛나는 총열 -->
+          <a-cylinder position="0.3 -0.15 0" radius="0.015" height="1.8" rotation="0 0 90" color="#3E2723"></a-cylinder> <!-- 꼬질대 (장전봉) -->
+          <a-cylinder position="0.5 0 0" radius="0.055" height="0.05" rotation="0 0 90" color="#B8860B" metalness="0.8"></a-cylinder> <!-- 황동 링 장식 1 -->
+          <a-cylinder position="0.9 0 0" radius="0.055" height="0.05" rotation="0 0 90" color="#B8860B" metalness="0.8"></a-cylinder> <!-- 황동 링 장식 2 -->
+          <a-box position="-0.2 0.1 0.05" width="0.05" height="0.15" depth="0.02" color="#C0C0C0" metalness="0.9"></a-box> <!-- 부싯돌 공치기 -->
+          <a-cylinder position="-0.3 -0.15 0" radius="0.08" height="0.02" rotation="90 0 0" theta-length="180" color="#B8860B"></a-cylinder> <!-- 방아쇠 울 -->
         </a-entity>
       </a-entity>
 
       <!-- 8. 닌자 표창 (NINJA STAR) -->
       <a-entity position="-10 0 30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Ninja Star" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5">
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#00FFFF" position="0 3 0"></a-light>
+        <a-text value="Shuriken" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2.5 2.5 2.5">
           <a-entity animation="property: rotation; to: 0 0 360; loop: true; dur: 1000; easing: linear">
-            <a-cone radius-bottom="0.2" radius-top="0" height="0.6" position="0 0.3 0" color="#888"></a-cone>
-            <a-cone radius-bottom="0.2" radius-top="0" height="0.6" position="0 -0.3 0" rotation="180 0 0" color="#888"></a-cone>
-            <a-cone radius-bottom="0.2" radius-top="0" height="0.6" position="0.3 0 0" rotation="0 0 -90" color="#888"></a-cone>
-            <a-cone radius-bottom="0.2" radius-top="0" height="0.6" position="-0.3 0 0" rotation="0 0 90" color="#888"></a-cone>
+            <a-cylinder radius="0.15" height="0.05" rotation="90 0 0" color="#555" metalness="0.8"></a-cylinder> <!-- 중앙 고리 -->
+            <a-cylinder radius="0.08" height="0.06" rotation="90 0 0" color="#000"></a-cylinder> <!-- 구멍 -->
+            <!-- 메인 날 4개 -->
+            <a-cone position="0 0.4 0" radius-bottom="0.1" radius-top="0" height="0.5" color="#E0E0E0" metalness="1"></a-cone>
+            <a-cone position="0 -0.4 0" radius-bottom="0.1" radius-top="0" height="0.5" rotation="180 0 0" color="#E0E0E0" metalness="1"></a-cone>
+            <a-cone position="0.4 0 0" radius-bottom="0.1" radius-top="0" height="0.5" rotation="0 0 -90" color="#E0E0E0" metalness="1"></a-cone>
+            <a-cone position="-0.4 0 0" radius-bottom="0.1" radius-top="0" height="0.5" rotation="0 0 90" color="#E0E0E0" metalness="1"></a-cone>
+            <!-- 대각선 짧은 날 4개 -->
+            <a-cone position="0.28 0.28 0" radius-bottom="0.05" radius-top="0" height="0.4" rotation="0 0 -45" color="#E0E0E0" metalness="1"></a-cone>
+            <a-cone position="-0.28 -0.28 0" radius-bottom="0.05" radius-top="0" height="0.4" rotation="0 0 135" color="#E0E0E0" metalness="1"></a-cone>
+            <a-cone position="-0.28 0.28 0" radius-bottom="0.05" radius-top="0" height="0.4" rotation="0 0 45" color="#E0E0E0" metalness="1"></a-cone>
+            <a-cone position="0.28 -0.28 0" radius-bottom="0.05" radius-top="0" height="0.4" rotation="0 0 -135" color="#E0E0E0" metalness="1"></a-cone>
           </a-entity>
         </a-entity>
       </a-entity>
 
       <!-- 9. 방패 (SHIELD) -->
       <a-entity position="10 0 30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Shield" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 6000; easing: linear">
-          <a-cylinder radius="0.7" height="0.1" rotation="90 0 0" color="#B87333"></a-cylinder> 
-          <a-cylinder radius="0.5" height="0.12" rotation="90 0 0" color="#C0C0C0"></a-cylinder> 
-          <a-sphere radius="0.15" position="0 0 0.08" color="#FFD700"></a-sphere> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#1E90FF" position="0 3 0"></a-light>
+        <a-text value="Knight Shield" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 6000; easing: linear">
+          <a-cylinder radius="0.8" height="0.1" rotation="90 0 0" color="#4169E1" metalness="0.5"></a-cylinder>  <!-- 푸른 바탕 -->
+          <a-cylinder radius="0.75" height="0.12" rotation="90 0 0" color="#B87333" metalness="0.8"></a-cylinder> <!-- 구리 장식 -->
+          <a-cylinder radius="0.5" height="0.14" rotation="90 0 0" color="#C0C0C0" metalness="0.9"></a-cylinder>  <!-- 은빛 중앙 -->
+          <a-entity position="0 0 0.1">
+            <!-- 황금 별 장식 -->
+            <a-cone radius-bottom="0.1" radius-top="0" height="0.3" position="0 0.15 0" color="#FFD700" metalness="0.8"></a-cone>
+            <a-cone radius-bottom="0.1" radius-top="0" height="0.3" position="0 -0.15 0" rotation="180 0 0" color="#FFD700" metalness="0.8"></a-cone>
+            <a-cone radius-bottom="0.1" radius-top="0" height="0.3" position="0.15 0 0" rotation="0 0 -90" color="#FFD700" metalness="0.8"></a-cone>
+            <a-cone radius-bottom="0.1" radius-top="0" height="0.3" position="-0.15 0 0" rotation="0 0 90" color="#FFD700" metalness="0.8"></a-cone>
+          </a-entity>
+          <!-- 가장자리 리벳 (구슬 장식) -->
+          <a-sphere radius="0.05" position="0.6 0 0.06" color="#FFF"></a-sphere>
+          <a-sphere radius="0.05" position="-0.6 0 0.06" color="#FFF"></a-sphere>
+          <a-sphere radius="0.05" position="0 0.6 0.06" color="#FFF"></a-sphere>
+          <a-sphere radius="0.05" position="0 -0.6 0.06" color="#FFF"></a-sphere>
         </a-entity>
       </a-entity>
 
       <!-- 10. 나이프 (KNIFE) -->
       <a-entity position="30 0 30">
-        <a-cylinder position="0 0.5 0" radius="0.8" height="1" color="#C0C0C0"></a-cylinder>
-        <a-text value="Knife" position="0 2 0" align="center" color="#000" scale="2 2 2"></a-text>
-        <a-entity position="0 1.5 0" scale="1.5 1.5 1.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4500; easing: linear">
-          <a-box width="0.6" height="0.1" depth="0.02" position="0.2 0 0" color="#DDD"></a-box> 
-          <a-box width="0.2" height="0.12" depth="0.05" position="-0.2 0 0" color="#000"></a-box> 
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FFD700"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#DC143C" position="0 3 0"></a-light>
+        <a-text value="Combat Knife" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2.5 2.5 2.5" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4500; easing: linear">
+          <a-entity rotation="-20 0 45">
+            <a-box width="0.8" height="0.15" depth="0.02" position="0.4 0 0" color="#C0C0C0" metalness="1"></a-box> <!-- 날 -->
+            <a-cone radius-bottom="0.075" radius-top="0" height="0.2" position="0.9 0 0" rotation="0 0 -90" color="#C0C0C0" metalness="1"></a-cone> <!-- 날카로운 끝 -->
+            <a-box width="0.6" height="0.02" depth="0.025" position="0.4 0 0" color="#111"></a-box> <!-- 피 홈(Blood groove) -->
+            <a-box width="0.05" height="0.3" depth="0.06" position="0 0 0" color="#333"></a-box> <!-- 손 보호대 -->
+            <a-cylinder radius="0.06" height="0.4" rotation="0 0 90" position="-0.2 0 0" color="#111"></a-cylinder> <!-- 손잡이 -->
+            <a-cone radius-bottom="0.06" radius-top="0" height="0.1" rotation="0 0 90" position="-0.45 0 0" color="#333"></a-cone> <!-- 끝 스파이크 -->
+          </a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- 11. 아이스 건 (ICE GUN) -->
+      <!-- 11. 아이스 건 (ICE GUN) - 스페셜 무기! -->
       <a-entity position="0 0 0">
-        <a-cylinder position="0 0.5 0" radius="1.2" height="1.2" color="#C0C0C0"></a-cylinder>
-        <a-text value="Ice Gun!!" position="0 2.5 0" align="center" color="#000" scale="3 3 3"></a-text>
-        <!-- 주인공 무기처럼 더 크고 빠르게! -->
-        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4000; easing: linear">
-          <a-box width="0.8" height="0.3" depth="0.2" color="#00FFFF"></a-box> 
-          <a-cylinder position="0.5 0 0" radius="0.08" height="0.4" rotation="0 0 90" color="#87CEFA"></a-cylinder> 
-          <a-box position="-0.3 -0.3 0" width="0.2" height="0.4" depth="0.2" color="#4682B4" rotation="0 0 15"></a-box>
+        <a-cylinder position="0 0.5 0" radius="1.6" height="1.2" color="#222" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.1 0" radius="1.7" height="0.1" color="#00FFFF" material="emissive: #00FFFF; emissiveIntensity: 0.5"></a-cylinder>
+        <a-light type="point" distance="20" intensity="3" color="#00FFFF" position="0 4 0"></a-light>
+        <a-text value="ULTIMATE ICE GUN" position="0 4 0" align="center" color="#00FFFF" scale="4 4 4"></a-text>
+
+        <!-- 떠다니는 모션! -->
+        <a-entity position="0 2.5 0" scale="2.5 2.5 2.5" animation="property: object3D.position.y; dir: alternate; to: 2.8; loop: true; dur: 2000; easing: easeInOutSine">
+          <a-entity animation="property: object3D.rotation.y; to: 360; loop: true; dur: 6000; easing: linear">
+            
+            <a-box width="1" height="0.4" depth="0.3" color="#F0F8FF" metalness="0.8"></a-box> <!-- 메인 바디 -->
+            <a-box width="0.8" height="0.5" depth="0.35" color="#4682B4"></a-box> <!-- 서브 바디 -->
+            
+            <a-cylinder position="0 0.3 0" radius="0.15" height="0.4" rotation="0 0 90" color="#87CEFA" opacity="0.4" transparent="true"></a-cylinder> <!-- 투명 얼음 탱크 -->
+            <a-sphere position="0 0.3 0" radius="0.1" color="#00FFFF" material="emissive: #00FFFF; emissiveIntensity: 1"></a-sphere> <!-- 코너(빛남) -->
+
+            <a-cylinder position="0.6 0.1 0" radius="0.08" height="0.6" rotation="0 0 90" color="#B0E0E6" metalness="0.9"></a-cylinder> <!-- 총열 1 -->
+            <a-cylinder position="0.6 -0.1 0" radius="0.08" height="0.6" rotation="0 0 90" color="#B0E0E6" metalness="0.9"></a-cylinder> <!-- 총열 2 -->
+
+            <a-cone position="0.9 0.1 0" radius-bottom="0.08" radius-top="0" height="0.2" rotation="0 0 -90" color="#00FFFF" material="emissive: #00FFFF; emissiveIntensity: 0.5" opacity="0.8" transparent="true"></a-cone> <!-- 고드름 총구 -->
+            <a-cone position="0.9 -0.1 0" radius-bottom="0.08" radius-top="0" height="0.2" rotation="0 0 -90" color="#00FFFF" material="emissive: #00FFFF; emissiveIntensity: 0.5" opacity="0.8" transparent="true"></a-cone>
+
+            <!-- 공중에 돌아가는 얼음 고리 -->
+            <a-entity position="0.6 0 0" animation="property: object3D.rotation.x; to: 360; loop: true; dur: 1000; easing: linear">
+              <a-torus radius="0.15" radius-tubular="0.01" color="#00FFFF" material="emissive: #00FFFF"></a-torus>
+            </a-entity>
+            <a-entity position="0.8 0 0" animation="property: object3D.rotation.x; to: -360; loop: true; dur: 1500; easing: linear">
+              <a-torus radius="0.12" radius-tubular="0.01" color="#00FFFF" material="emissive: #00FFFF"></a-torus>
+            </a-entity>
+
+            <a-box position="-0.3 -0.4 0" width="0.2" height="0.5" depth="0.2" color="#1A252C" rotation="0 0 15"></a-box> <!-- 손잡이 -->
+            <a-box position="-0.1 -0.4 0" width="0.05" height="0.5" depth="0.1" color="#B0E0E6" rotation="0 0 15"></a-box> <!-- 방아쇠울 -->
+
+          </a-entity>
         </a-entity>
       </a-entity>
 
