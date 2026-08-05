@@ -103,12 +103,23 @@
         tick: function() {
           if (this.getWalking()) {
             var cam3D = this.el.object3D;
-            var direction = new THREE.Vector3();
-            cam3D.getWorldDirection(direction);
-            // direction.y = 0; // 이제 하늘로 날아오를 수 있게 y축 잠금 해제!
+            var camera = this.el.sceneEl.camera;
+            if (!camera) return;
+            
+            // Get the actual looking direction of the camera
+            var direction = new THREE.Vector3(0, 0, -1);
+            direction.applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
+            
+            // Convert world direction to local space of the camera's parent
+            if (cam3D.parent) {
+                var parentInverse = new THREE.Quaternion();
+                cam3D.parent.getWorldQuaternion(parentInverse);
+                parentInverse.invert();
+                direction.applyQuaternion(parentInverse);
+            }
+            
             direction.normalize();
-            // 너무 빠르지 않게 조절! (-0.1 units per frame)
-            direction.multiplyScalar(-0.1); 
+            direction.multiplyScalar(0.1); // Move forward
             cam3D.position.add(direction);
           }
         }
@@ -129,13 +140,22 @@
             bullet.setAttribute('material', 'emissive: #00FFFF; emissiveIntensity: 3');
             
             // 카메라가 보는 방향 찾기
-            var direction = new THREE.Vector3();
-            cam3D.getWorldDirection(direction);
-            direction.multiplyScalar(-1);
+            var direction = new THREE.Vector3(0, 0, -1);
+            var camera = cameraEl.components.camera.camera;
+            if (camera) {
+              direction.applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
+            } else {
+              direction.applyQuaternion(cam3D.getWorldQuaternion(new THREE.Quaternion()));
+            }
+            direction.normalize();
             
-            // 카메라 현재 위치
+            // 카메라 현재 위치 (실제 렌즈 위치)
             var startPos = new THREE.Vector3();
-            cam3D.getWorldPosition(startPos);
+            if (camera) {
+              camera.getWorldPosition(startPos);
+            } else {
+              cam3D.getWorldPosition(startPos);
+            }
             // 카메라보다 조금 앞에서 출발하도록 설정
             startPos.add(direction.clone().multiplyScalar(1.5));
             
@@ -682,6 +702,86 @@
           <a-cylinder position="0 -0.5 0" radius="0.06" height="1.6" color="#8B4513"></a-cylinder>
           <a-cylinder position="0 -1.3 0" radius="0.08" height="0.1" color="#FFD700" metalness="0.8"></a-cylinder>
           <a-cylinder position="0 -0.5 0" radius="0.065" height="1" color="#3E2723" roughness="0.9"></a-cylinder>
+        </a-entity>
+      </a-entity>
+
+      <!-- 17. Xolgun (Coilgun) -->
+      <a-entity position="-20 0 0">
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#00FFCC"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#00FFCC" position="0 3 0"></a-light>
+        <a-text value="Xolgun" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5000; easing: linear">
+          <a-cylinder position="0 0 0" radius="0.06" height="1.8" rotation="0 0 90" color="#444" metalness="0.9"></a-cylinder>
+          <a-torus position="0.3 0 0" radius="0.12" radius-tubular="0.02" rotation="0 90 0" color="#00FFCC" material="emissive: #00FFCC; emissiveIntensity: 1"></a-torus>
+          <a-torus position="0 0 0" radius="0.12" radius-tubular="0.02" rotation="0 90 0" color="#00FFCC" material="emissive: #00FFCC; emissiveIntensity: 1"></a-torus>
+          <a-torus position="-0.3 0 0" radius="0.12" radius-tubular="0.02" rotation="0 90 0" color="#00FFCC" material="emissive: #00FFCC; emissiveIntensity: 1"></a-torus>
+          <a-box position="0 0.08 0" width="1.4" height="0.02" depth="0.15" color="#222" metalness="0.7"></a-box>
+          <a-box position="0 -0.08 0" width="1.4" height="0.02" depth="0.15" color="#222" metalness="0.7"></a-box>
+          <a-box position="-0.8 -0.15 0" width="0.4" height="0.3" depth="0.12" rotation="0 0 10" color="#111"></a-box>
+          <a-box position="-0.5 -0.2 0" width="0.1" height="0.25" depth="0.08" rotation="0 0 -15" color="#222"></a-box>
+        </a-entity>
+      </a-entity>
+
+      <!-- 18. Energy Pistol -->
+      <a-entity position="20 0 0">
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FF00FF"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FF00FF" position="0 3 0"></a-light>
+        <a-text value="Energy Pistol" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 4500; easing: linear">
+          <a-box position="0.1 0.1 0" width="0.6" height="0.15" depth="0.12" color="#222" metalness="0.8"></a-box>
+          <a-cylinder position="0.4 0.1 0" radius="0.04" height="0.6" rotation="0 0 90" color="#FF00FF" material="emissive: #FF00FF; emissiveIntensity: 1"></a-cylinder>
+          <a-box position="-0.1 -0.15 0" width="0.12" height="0.4" depth="0.1" rotation="0 0 25" color="#111"></a-box>
+          <a-box position="-0.08 -0.15 0" width="0.08" height="0.25" depth="0.11" rotation="0 0 25" color="#FF00FF" material="emissive: #FF00FF; emissiveIntensity: 0.5"></a-box>
+          <a-cylinder position="0.1 0.22 0" radius="0.03" height="0.3" rotation="0 0 90" color="#333"></a-cylinder>
+          <a-cone position="0.25 0.22 0" radius-bottom="0.04" radius-top="0" height="0.08" rotation="0 0 -90" color="#FF00FF" material="emissive: #FF00FF"></a-cone>
+        </a-entity>
+      </a-entity>
+
+      <!-- 19. Grenade Launcher -->
+      <a-entity position="-10 0 15">
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#FF9100"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#FF9100" position="0 3 0"></a-light>
+        <a-text value="Grenade Launcher" position="0 3 0" align="center" color="#FFF" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5500; easing: linear">
+          <a-cylinder position="0.4 0.1 0" radius="0.12" height="0.9" rotation="0 0 90" color="#333" metalness="0.7"></a-cylinder>
+          <a-cylinder position="-0.1 0.1 0" radius="0.25" height="0.5" rotation="0 0 90" color="#222" metalness="0.5"></a-cylinder>
+          <a-sphere position="-0.1 0.23 0.1" radius="0.06" color="#4CAF50"></a-sphere>
+          <a-sphere position="-0.1 0.23 -0.1" radius="0.06" color="#4CAF50"></a-sphere>
+          <a-sphere position="-0.1 -0.03 0.1" radius="0.06" color="#4CAF50"></a-sphere>
+          <a-sphere position="-0.1 -0.03 -0.1" radius="0.06" color="#4CAF50"></a-sphere>
+          <a-box position="-0.2 -0.2 0" width="0.1" height="0.35" depth="0.08" rotation="0 0 15" color="#111"></a-box>
+          <a-box position="-0.6 0 0" width="0.5" height="0.2" depth="0.1" color="#8B4513"></a-box>
+          <a-box position="-0.8 -0.1 0" width="0.15" height="0.3" depth="0.1" color="#8B4513"></a-box>
+        </a-entity>
+      </a-entity>
+
+      <!-- 20. Pooping Fart Gun -->
+      <a-entity position="10 0 15">
+        <a-cylinder position="0 0.5 0" radius="1.2" height="1" color="#333" metalness="0.5"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="1.3" height="0.1" color="#8D6E63"></a-cylinder>
+        <a-light type="point" distance="15" intensity="1.5" color="#A1887F" position="0 3 0"></a-light>
+        <a-text value="Pooping Fart Gun" position="0 3 0" align="center" color="#8D6E63" scale="3 3 3"></a-text>
+
+        <a-entity position="0 1.8 0" scale="2 2 2" animation="property: object3D.rotation.y; to: 360; loop: true; dur: 5000; easing: linear">
+          <a-box position="-0.1 0 0" width="0.5" height="0.3" depth="0.25" color="#8D6E63" roughness="0.9"></a-box>
+          <a-cone position="0.3 0 0" radius-bottom="0.2" radius-top="0.08" height="0.4" rotation="0 0 -90" color="#7CB342" roughness="0.8"></a-cone>
+          <a-sphere position="-0.1 0.25 0" radius="0.16" color="#5D4037"></a-sphere>
+          <a-sphere position="-0.1 0.38 0" radius="0.11" color="#5D4037"></a-sphere>
+          <a-cone position="-0.1 0.48 0" radius-bottom="0.06" radius-top="0" height="0.12" color="#5D4037"></a-cone>
+          <a-cylinder position="-0.4 0.1 0" radius="0.02" height="0.15" rotation="0 0 90" color="#FFD54F"></a-cylinder>
+          <a-torus position="-0.5 0.1 0" radius="0.08" radius-tubular="0.02" rotation="0 90 0" color="#FFD54F"></a-torus>
+          <a-entity position="0.6 0 0" animation="property: scale; dir: alternate; to: 1.3 1.3 1.3; loop: true; dur: 400; easing: easeInOutSine">
+            <a-sphere position="0 0 0" radius="0.12" color="#9CCC65" opacity="0.6" transparent="true"></a-sphere>
+            <a-sphere position="0.1 0.05 0.05" radius="0.09" color="#A1887F" opacity="0.5" transparent="true"></a-sphere>
+            <a-sphere position="0.08 -0.05 -0.05" radius="0.09" color="#9CCC65" opacity="0.5" transparent="true"></a-sphere>
+          </a-entity>
+          <a-box position="-0.2 -0.25 0" width="0.12" height="0.3" depth="0.12" rotation="0 0 20" color="#7E57C2"></a-box>
         </a-entity>
       </a-entity>
 

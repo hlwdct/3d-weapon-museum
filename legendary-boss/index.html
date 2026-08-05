@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tame the Animal - Legendary Boss</title>
+    <!-- Google Fonts for premium feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #060713;
+            --primary-glow: rgba(0, 242, 254, 0.15);
+            --primary-color: #00f2fe;
+            --secondary-color: #4facfe;
+            --accent-color: #ff4757;
+            --accent-glow: rgba(255, 71, 87, 0.4);
+            --card-bg: rgba(15, 23, 42, 0.45);
+            --card-border: rgba(0, 242, 254, 0.2);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% -20%, rgba(0, 242, 254, 0.15), transparent 50%),
+                radial-gradient(circle at 10% 80%, rgba(79, 172, 254, 0.05), transparent 40%),
+                radial-gradient(circle at 90% 40%, rgba(255, 71, 87, 0.03), transparent 30%);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 140px 20px 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, var(--bg-color) 80%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff 30%, #a5f3fc 70%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-shadow: 0 0 40px rgba(0, 242, 254, 0.2);
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2.5vw, 1.35rem);
+            max-width: 650px;
+            margin-bottom: 45px;
+            color: var(--text-muted);
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        /* Play Button Action */
+        .play-btn {
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-color), #ff6b81);
+            color: #ffffff;
+            padding: 18px 55px;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 1s ease-out 0.4s both;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .play-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: 0.5s;
+            opacity: 0;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.6), 0 0 15px var(--accent-color);
+        }
+
+        .play-btn:hover::after {
+            left: 120%;
+            opacity: 1;
+            transition: all 0.6s ease;
+        }
+
+        .play-btn:active {
+            transform: scale(0.98) translateY(1px);
+        }
+
+        /* Boss Section */
+        .boss-section {
+            padding: 80px 20px 120px;
+            position: relative;
+        }
+
+        .boss-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--secondary-color);
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .boss-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+        }
+
+        /* Boss Card */
+        .boss-card {
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 30px rgba(0, 242, 254, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        @media (min-width: 768px) {
+            .boss-card {
+                flex-direction: row;
+                text-align: left;
+            }
+        }
+
+        .boss-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 242, 254, 0.15);
+            border-color: rgba(0, 242, 254, 0.4);
+        }
+
+        /* Card Image Panel */
+        .boss-image-container {
+            flex: 1.1;
+            position: relative;
+            min-height: 300px;
+            overflow: hidden;
+        }
+
+        .boss-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .boss-card:hover .boss-image {
+            transform: scale(1.05);
+        }
+
+        .boss-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 71, 87, 0.9);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.4);
+            text-transform: uppercase;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 2;
+        }
+
+        /* Card Details Panel */
+        .boss-details {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .boss-details h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffffff, var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .boss-details p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+
+        /* Boss Stats */
+        .boss-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 25px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .stat-value.danger {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.3);
+        }
+
+        .stat-value.primary {
+            color: var(--primary-color);
+        }
+
+        /* Footer / Credits */
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 40px;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Tame the Animal</h1>
+        <p>Explore the wild, prove your skills, and master the beasts. Embark on an epic adventure to tame legendary monsters.</p>
+        <a href="https://www.roblox.com/games/YOUR_GAME_ID_HERE" class="play-btn">PLAY NOW</a>
+    </div>
+
+    <div class="boss-section">
+        <h2>Legendary Boss</h2>
+        <div class="boss-card">
+            <div class="boss-image-container">
+                <span class="boss-badge">Legendary Threat</span>
+                <img src="mealadon.png" alt="Mealadon Boss Image" class="boss-image">
+            </div>
+            <div class="boss-details">
+                <h3>MEALADON</h3>
+                <p>The ultimate deep-sea predator. Only the most skilled and resilient tamers can survive an encounter with the ancient Mealadon. Are you prepared to claim the depths?</p>
+                <div class="boss-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Difficulty</span>
+                        <span class="stat-value danger">💀💀💀💀💀</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Habitat</span>
+                        <span class="stat-value primary">Deep Ocean Abyss</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Special Drop</span>
+                        <span class="stat-value">Mythical Scale</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Health Tier</span>
+                        <span class="stat-value">1,000,000 HP</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Tame the Animal. All rights reserved.
+    </footer>
+
+</body>
+</html>
