@@ -4,14 +4,165 @@
     <meta charset="utf-8">
     <title>Detailed 3D Weapon Museum!</title>
     <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <style>
+      /* HUD 스타일 */
+      #hud {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        color: #FFF;
+        font-family: 'Orbitron', sans-serif, sans-serif;
+        font-weight: bold;
+        font-size: 20px;
+        z-index: 9999;
+        pointer-events: none;
+        text-shadow: 0 0 10px #000;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(5px);
+        padding: 12px 24px;
+        border-radius: 12px;
+        border: 2px solid #00FFFF;
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+      }
+      #weapon-hud {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        color: #FFF;
+        font-family: 'Orbitron', sans-serif, sans-serif;
+        font-weight: bold;
+        font-size: 20px;
+        z-index: 9999;
+        pointer-events: none;
+        text-shadow: 0 0 10px #000;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(5px);
+        padding: 12px 24px;
+        border-radius: 12px;
+        border: 2px solid #FF00FF;
+        box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+      }
+      #boss-hud {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #FF3D00;
+        font-family: 'Orbitron', sans-serif, sans-serif;
+        font-weight: bold;
+        font-size: 22px;
+        z-index: 9999;
+        pointer-events: none;
+        text-shadow: 0 0 10px #000;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(5px);
+        padding: 15px 30px;
+        border-radius: 12px;
+        border: 2px solid #FF3D00;
+        display: none;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 0 20px rgba(255, 61, 0, 0.4);
+      }
+      #boss-hp-bar {
+        width: 100%;
+        background: #222;
+        height: 14px;
+        border-radius: 6px;
+        margin-top: 8px;
+        overflow: hidden;
+        border: 1px solid #555;
+      }
+      #boss-hp-fill {
+        width: 100%;
+        background: linear-gradient(90deg, #FF3D00, #FF9100);
+        height: 100%;
+        transition: width 0.15s ease-out;
+      }
+      #message-hud {
+        position: fixed;
+        top: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #00FFFF;
+        font-family: 'Orbitron', sans-serif, sans-serif;
+        font-weight: bold;
+        font-size: 28px;
+        z-index: 9999;
+        pointer-events: none;
+        text-shadow: 0 0 15px #00FFFF;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 0.4s ease-out;
+      }
+      #game-over {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 10, 15, 0.9);
+        color: #FF3D00;
+        font-family: 'Orbitron', sans-serif, sans-serif;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+      }
+      #game-over h1 {
+        font-size: 55px;
+        text-shadow: 0 0 25px #FF3D00;
+        margin-bottom: 20px;
+        letter-spacing: 2px;
+      }
+      #replayBtn {
+        font-size: 22px;
+        font-weight: bold;
+        padding: 15px 35px;
+        background: #FF3D00;
+        color: #FFF;
+        border: 2px solid #FFF;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 0 15px #FF3D00;
+        transition: transform 0.2s;
+      }
+      #replayBtn:hover {
+        transform: scale(1.05);
+      }
+      /* Crosshair */
+      #crosshair {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        background: transparent;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 9998;
+        pointer-events: none;
+      }
+    </style>
     <script>
+      // 전역 게임 상태
+      window.currentWeapon = 'Default Blaster';
+      window.playerHP = 100;
+      window.bossHP = 500;
+      window.bossMaxHP = 500;
+      window.bossActive = false;
+      window.bossFartPoisoned = false;
+      window.bossFrozenTime = 0;
+      window.lastFireTime = 0;
+
       // 폰 움직임 인식 허락 (iOS용) & 시작 버튼
       window.onload = function() {
         var startMenu = document.getElementById('startMenu');
         var startBtn = document.getElementById('startBtn');
         if(startBtn) {
           startBtn.addEventListener('click', function() {
-            // 자이로스코프(폰 회전) 권한 요청!
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
               DeviceOrientationEvent.requestPermission()
                 .then(function(permissionState) {
@@ -20,9 +171,212 @@
                 .catch(console.error);
             }
             startMenu.style.display = 'none';
+            // 오디오 컨텍스트 활성화
+            var ctx = new (window.AudioContext || window.webkitAudioContext)();
+            ctx.resume();
           });
         }
+
+        // 리플레이 버튼 바인딩
+        var replayBtn = document.getElementById('replayBtn');
+        if(replayBtn) {
+          replayBtn.addEventListener('click', resetGame);
+        }
+
+        // 무기 목록에 grabbable 컴포넌트 동적 주입 및 visual 안내선 추가!
+        setTimeout(function() {
+          var weaponEntities = document.querySelectorAll('a-scene > a-entity');
+          weaponEntities.forEach(function(el) {
+            var textEl = el.querySelector('a-text');
+            var cylEl = el.querySelector('a-cylinder');
+            if (textEl && cylEl && el.id !== 'seven-floors' && el.id !== 'boss-monster' && !el.id.includes('customer')) {
+              el.setAttribute('grabbable', '');
+              el.setAttribute('class', 'clickable-weapon');
+              
+              var ring = document.createElement('a-ring');
+              ring.setAttribute('position', '0 1.06 0');
+              ring.setAttribute('rotation', '-90 0 0');
+              ring.setAttribute('radius-inner', '1.3');
+              ring.setAttribute('radius-outer', '1.4');
+              ring.setAttribute('color', '#FFD700');
+              ring.setAttribute('material', 'emissive: #FFD700; emissiveIntensity: 0.8');
+              ring.setAttribute('animation', 'property: scale; to: 1.08 1.08 1.08; dir: alternate; loop: true; dur: 1000; easing: easeInOutSine');
+              el.appendChild(ring);
+            }
+          });
+        }, 1000);
       };
+
+      // 🔊 사운드 합성기 (Web Audio API)
+      function playSynthSound(type) {
+        try {
+          var ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') ctx.resume();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          
+          if (type === 'fart') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(90, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(30, ctx.currentTime + 0.35);
+            gain.gain.setValueAtTime(0.4, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+          } else if (type === 'laser') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(900, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+          } else if (type === 'coil') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1400, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.25, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+          } else if (type === 'pistol') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(650, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+          } else if (type === 'ice') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1800, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          } else if (type === 'grenade' || type === 'rpg' || type === 'explode') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(180, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(10, ctx.currentTime + 0.5);
+            gain.gain.setValueAtTime(0.6, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+          } else if (type === 'shatter') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(2000, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          } else if (type === 'hit') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(60, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+          } else if (type === 'boss-shoot') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.4);
+            gain.gain.setValueAtTime(0.4, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+          } else if (type === 'grab') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(900, ctx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+          } else if (type === 'scale') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1600, ctx.currentTime + 0.5);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+          } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+          }
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } catch(e) {}
+      }
+
+      // HUD 메시지 표시 함수
+      function showGameMessage(msg) {
+        var msgHud = document.getElementById('message-hud');
+        if (msgHud) {
+          msgHud.innerHTML = msg;
+          msgHud.style.opacity = '1';
+          setTimeout(function() {
+            msgHud.style.opacity = '0';
+          }, 2000);
+        }
+      }
+
+      // 데미지 수신 함수
+      function takePlayerDamage(amount) {
+        if (window.playerHP <= 0) return;
+        window.playerHP = Math.max(0, window.playerHP - amount);
+        
+        var hpText = document.getElementById('hud-hp');
+        if (hpText) hpText.innerText = window.playerHP;
+
+        var flash = document.createElement('div');
+        flash.style.position = 'fixed';
+        flash.style.top = '0';
+        flash.style.left = '0';
+        flash.style.width = '100vw';
+        flash.style.height = '100vh';
+        flash.style.background = 'rgba(255, 0, 0, 0.4)';
+        flash.style.zIndex = '9999';
+        flash.style.pointerEvents = 'none';
+        document.body.appendChild(flash);
+        setTimeout(function() {
+          if (flash.parentNode) flash.parentNode.removeChild(flash);
+        }, 150);
+
+        playSynthSound('hit');
+
+        if (window.playerHP <= 0) {
+          document.getElementById('game-over').style.display = 'flex';
+        }
+      }
+
+      // 게임 리셋 함수
+      function resetGame() {
+        window.playerHP = 100;
+        window.bossHP = 500;
+        window.bossActive = false;
+        window.bossFartPoisoned = false;
+        window.bossFrozenTime = 0;
+        
+        document.getElementById('hud-hp').innerText = "100";
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('boss-hud').style.display = 'none';
+        
+        var cage = document.getElementById('boss-cage');
+        if (cage) {
+          cage.setAttribute('visible', 'true');
+          cage.setAttribute('class', 'clickable');
+        }
+
+        var boss = document.getElementById('boss-monster');
+        if (boss) {
+          boss.setAttribute('visible', 'true');
+          var bossVisual = document.getElementById('boss-visual');
+          if (bossVisual) {
+            bossVisual.setAttribute('scale', '1 1 1');
+            bossVisual.setAttribute('color', '#78909C');
+          }
+        }
+
+        var scale = document.getElementById('mythical-scale');
+        if (scale && scale.parentNode) {
+          scale.parentNode.removeChild(scale);
+        }
+
+        var player = document.getElementById('player-rig');
+        if (player) {
+          player.setAttribute('position', '0 1.6 40');
+        }
+        
+        showGameMessage("GAME RESET");
+      }
 
       // 👣 걷는 소리 마법! (발소리)
       AFRAME.registerComponent('footsteps', {
@@ -106,11 +460,9 @@
             var camera = this.el.sceneEl.camera;
             if (!camera) return;
             
-            // Get the actual looking direction of the camera
             var direction = new THREE.Vector3(0, 0, -1);
             direction.applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
             
-            // Convert world direction to local space of the camera's parent
             if (cam3D.parent) {
                 var parentInverse = new THREE.Quaternion();
                 cam3D.parent.getWorldQuaternion(parentInverse);
@@ -119,9 +471,45 @@
             }
             
             direction.normalize();
-            direction.multiplyScalar(0.1); // Move forward
+            direction.multiplyScalar(0.1); 
             cam3D.position.add(direction);
           }
+        }
+      });
+
+      // 🖐️ 무기 줍기 마법 컴포넌트!
+      AFRAME.registerComponent('grabbable', {
+        init: function () {
+          var el = this.el;
+          
+          el.addEventListener('click', function (e) {
+            var modelEntity = el.querySelector('[animation]');
+            if (!modelEntity) return;
+
+            var handWeapon = document.getElementById('hand-weapon');
+            if (handWeapon) {
+              handWeapon.innerHTML = ''; 
+              
+              var clone = modelEntity.cloneNode(true);
+              clone.removeAttribute('animation'); 
+              
+              clone.setAttribute('position', '0 -0.1 -0.4');
+              clone.setAttribute('rotation', '0 90 0');
+              clone.setAttribute('scale', '0.45 0.45 0.45');
+              
+              handWeapon.appendChild(clone);
+
+              var nameText = el.querySelector('a-text');
+              if (nameText) {
+                var name = nameText.getAttribute('value');
+                window.currentWeapon = name;
+                
+                document.getElementById('hud-weapon-name').innerText = name;
+                playSynthSound('grab');
+                showGameMessage("EQUIPPED: " + name);
+              }
+            }
+          });
         }
       });
 
@@ -129,17 +517,105 @@
       AFRAME.registerComponent('shooter', {
         init: function () {
           var scene = this.el;
-          window.addEventListener('click', function() {
+          window.addEventListener('mousedown', function(e) {
+            if (e.target.tagName === 'BUTTON' || e.target.closest('#startMenu') || e.target.closest('#game-over')) return;
+
+            var time = Date.now();
+            var cooldown = 400;
+
+            var w = window.currentWeapon;
+            var bulletColor = '#00FFFF';
+            var bulletRadius = 0.2;
+            var damage = 15;
+            var soundType = 'default';
+
+            if (w === 'Xolgun') {
+              cooldown = 1200;
+              bulletColor = '#00FFCC';
+              bulletRadius = 0.3;
+              damage = 60;
+              soundType = 'coil';
+            } else if (w === 'Energy Pistol') {
+              cooldown = 200;
+              bulletColor = '#FF00FF';
+              bulletRadius = 0.15;
+              damage = 25;
+              soundType = 'pistol';
+            } else if (w === 'Grenade Launcher') {
+              cooldown = 1500;
+              bulletColor = '#FF9100';
+              bulletRadius = 0.4;
+              damage = 80;
+              soundType = 'grenade';
+            } else if (w === 'Pooping Fart Gun') {
+              cooldown = 500;
+              bulletColor = '#8D6E63'; 
+              bulletRadius = 0.35;
+              damage = 30;
+              soundType = 'fart';
+            } else if (w === 'ULTIMATE ICE GUN') {
+              cooldown = 1000;
+              bulletColor = '#00FFFF';
+              bulletRadius = 0.4;
+              damage = 50;
+              soundType = 'ice';
+            } else if (w === 'Minigun') {
+              cooldown = 80;
+              bulletColor = '#FFEA00';
+              bulletRadius = 0.1;
+              damage = 8;
+              soundType = 'pistol';
+            } else if (w === 'Flamethrower') {
+              cooldown = 150;
+              bulletColor = '#FF3D00';
+              bulletRadius = 0.45;
+              damage = 12;
+              soundType = 'fart';
+            } else if (w === 'Laser Sword') {
+              cooldown = 350;
+              bulletColor = '#00FF00';
+              bulletRadius = 0.5;
+              damage = 45;
+              soundType = 'laser';
+            } else if (w === 'Giant Hammer') {
+              cooldown = 2000;
+              bulletColor = '#A9A9A9';
+              bulletRadius = 0.7;
+              damage = 90;
+              soundType = 'grenade';
+            }
+
+            if (time - window.lastFireTime < cooldown) return;
+            window.lastFireTime = time;
+
+            playSynthSound(soundType);
+
+            var handWeapon = document.getElementById('hand-weapon');
+            if (handWeapon) {
+              handWeapon.setAttribute('animation__recoil', {
+                property: 'position',
+                dir: 'alternate',
+                from: '0.4 -0.35 -0.6',
+                to: '0.4 -0.35 -0.45',
+                dur: 60,
+                loop: 1
+              });
+              setTimeout(function() {
+                handWeapon.removeAttribute('animation__recoil');
+              }, 120);
+            }
+
             var cameraEl = document.querySelector('[camera]');
             var cam3D = cameraEl.object3D;
 
-            // 눈부신 레이저 총알 만들기
             var bullet = document.createElement('a-sphere');
-            bullet.setAttribute('radius', '0.2');
-            bullet.setAttribute('color', '#00FFFF');
-            bullet.setAttribute('material', 'emissive: #00FFFF; emissiveIntensity: 3');
-            
-            // 카메라가 보는 방향 찾기
+            bullet.setAttribute('class', 'player-bullet');
+            bullet.setAttribute('radius', bulletRadius);
+            bullet.setAttribute('color', bulletColor);
+            bullet.setAttribute('material', 'emissive: ' + bulletColor + '; emissiveIntensity: 2');
+            bullet.dataset.damage = damage;
+            bullet.dataset.weapon = w;
+
             var direction = new THREE.Vector3(0, 0, -1);
             var camera = cameraEl.components.camera.camera;
             if (camera) {
@@ -149,30 +625,25 @@
             }
             direction.normalize();
             
-            // 카메라 현재 위치 (실제 렌즈 위치)
             var startPos = new THREE.Vector3();
             if (camera) {
               camera.getWorldPosition(startPos);
             } else {
               cam3D.getWorldPosition(startPos);
             }
-            // 카메라보다 조금 앞에서 출발하도록 설정
             startPos.add(direction.clone().multiplyScalar(1.5));
             
             bullet.setAttribute('position', startPos);
             scene.appendChild(bullet);
 
-            // 날아갈 끝 위치 계산 (엄청 멀리 날아감!)
             var endPos = { 
               x: startPos.x + direction.x * 200, 
               y: startPos.y + direction.y * 200, 
               z: startPos.z + direction.z * 200 
             };
             
-            // 애니메이션으로 날아가게 만들기
             bullet.setAttribute('animation', 'property: position; to: ' + endPos.x + ' ' + endPos.y + ' ' + endPos.z + '; dur: 1500; easing: linear');
             
-            // 짠! 1.5초 뒤에는 총알 사라지기
             setTimeout(function() { 
               if (bullet.parentNode) {
                 bullet.parentNode.removeChild(bullet); 
@@ -181,9 +652,260 @@
           });
         }
       });
+
+      // 🦈 보스 몬스터 (Mealadon) 컴포넌트!
+      AFRAME.registerComponent('boss-monster', {
+        init: function () {
+          this.nextAttackTime = 0;
+          this.fartPoisonInterval = null;
+        },
+        tick: function (time, timeDelta) {
+          var el = this.el;
+          
+          var cage = document.getElementById('boss-cage');
+          if (cage && cage.getAttribute('visible') !== false) {
+            var playerBullets = document.querySelectorAll('.player-bullet');
+            var cagePos = cage.object3D.position;
+            
+            playerBullets.forEach(function(bullet) {
+              var bulletPos = bullet.object3D.position;
+              if (bulletPos.distanceTo(cagePos) < 7) {
+                cage.setAttribute('visible', 'false');
+                cage.removeAttribute('class'); 
+                playSynthSound('shatter');
+                window.bossActive = true;
+                document.getElementById('boss-hud').style.display = 'block';
+                showGameMessage("MEALADON ESCAPED!");
+                
+                if (bullet.parentNode) bullet.parentNode.removeChild(bullet);
+              }
+            });
+            return;
+          }
+
+          if (!window.bossActive) return;
+
+          var cameraEl = document.querySelector('[camera]');
+          if (!cameraEl) return;
+          var playerPos = cameraEl.object3D.position;
+          var bossPos = el.object3D.position;
+          
+          el.lookAt(playerPos.x, bossPos.y, playerPos.z); 
+
+          var playerBullets = document.querySelectorAll('.player-bullet');
+          var bossVisual = document.getElementById('boss-visual');
+
+          playerBullets.forEach(function(bullet) {
+            var bulletPos = bullet.object3D.position;
+            if (bulletPos.distanceTo(bossPos) < 4.5) {
+              var damage = parseInt(bullet.dataset.damage) || 15;
+              var weapon = bullet.dataset.weapon;
+
+              if (weapon === 'ULTIMATE ICE GUN') {
+                window.bossFrozenTime = time + 2500; 
+                bossVisual.setAttribute('color', '#00FFFF');
+                showGameMessage("MEALADON FROZEN!");
+              } else if (weapon === 'Pooping Fart Gun') {
+                window.bossFartPoisoned = true;
+                bossVisual.setAttribute('color', '#8D6E63');
+                showGameMessage("MEALADON POISONED 💩!");
+              }
+
+              window.bossHP = Math.max(0, window.bossHP - damage);
+              document.getElementById('boss-hp-fill').style.width = (window.bossHP / window.bossMaxHP * 100) + '%';
+              
+              var damageText = document.createElement('a-text');
+              damageText.setAttribute('value', '-' + damage);
+              damageText.setAttribute('color', '#FF0000');
+              damageText.setAttribute('position', (bossPos.x + (Math.random() - 0.5)*2) + ' ' + (bossPos.y + 3) + ' ' + bossPos.z);
+              damageText.setAttribute('scale', '4 4 4');
+              damageText.setAttribute('align', 'center');
+              damageText.setAttribute('animation', 'property: position; to: ' + damageText.getAttribute('position').x + ' ' + (bossPos.y + 5) + ' ' + damageText.getAttribute('position').z + '; dur: 800');
+              el.sceneEl.appendChild(damageText);
+              setTimeout(function() {
+                if (damageText.parentNode) damageText.parentNode.removeChild(damageText);
+              }, 800);
+
+              playSynthSound('hit');
+
+              if (bullet.parentNode) bullet.parentNode.removeChild(bullet);
+
+              if (window.bossFrozenTime <= time && !window.bossFartPoisoned) {
+                bossVisual.setAttribute('color', '#FF3D00');
+                setTimeout(function() {
+                  bossVisual.setAttribute('color', '#78909C');
+                }, 150);
+              }
+
+              if (window.bossHP <= 0) {
+                window.bossActive = false;
+                
+                bossVisual.setAttribute('animation', 'property: scale; to: 0.01 0.01 0.01; dur: 1000');
+                playSynthSound('explode');
+
+                for(var i=0; i<15; i++) {
+                  var p = document.createElement('a-sphere');
+                  p.setAttribute('radius', '0.3');
+                  p.setAttribute('color', i % 2 === 0 ? '#FFD700' : '#FF3D00');
+                  p.setAttribute('position', bossPos.x + ' ' + (bossPos.y + 2) + ' ' + bossPos.z);
+                  var dest = {
+                    x: bossPos.x + (Math.random() - 0.5) * 12,
+                    y: bossPos.y + Math.random() * 8,
+                    z: bossPos.z + (Math.random() - 0.5) * 12
+                  };
+                  p.setAttribute('animation', 'property: position; to: ' + dest.x + ' ' + dest.y + ' ' + dest.z + '; dur: 1000; easing: easeOutQuad');
+                  el.sceneEl.appendChild(p);
+                  (function(particle) {
+                    setTimeout(function() {
+                      if (particle.parentNode) particle.parentNode.removeChild(particle);
+                    }, 1000);
+                  })(p);
+                }
+
+                setTimeout(function() {
+                  var scaleItem = document.createElement('a-entity');
+                  scaleItem.setAttribute('id', 'mythical-scale');
+                  scaleItem.setAttribute('position', bossPos.x + ' 1.5 ' + bossPos.z);
+                  scaleItem.setAttribute('class', 'clickable');
+                  scaleItem.setAttribute('animation', 'property: object3D.rotation.y; to: 360; loop: true; dur: 3000; easing: linear');
+                  
+                  var goldCone = document.createElement('a-cone');
+                  goldCone.setAttribute('radius-bottom', '0.6');
+                  goldCone.setAttribute('radius-top', '0');
+                  goldCone.setAttribute('height', '1.2');
+                  goldCone.setAttribute('color', '#FFD700');
+                  goldCone.setAttribute('material', 'metalness: 0.9; roughness: 0.1; emissive: #FFD700; emissiveIntensity: 0.5');
+                  scaleItem.appendChild(goldCone);
+
+                  var itemText = document.createElement('a-text');
+                  itemText.setAttribute('value', 'MYTHICAL SCALE\n(Walk Into to Win!)');
+                  itemText.setAttribute('position', '0 1.2 0');
+                  itemText.setAttribute('align', 'center');
+                  itemText.setAttribute('color', '#FFD700');
+                  itemText.setAttribute('scale', '3 3 3');
+                  scaleItem.appendChild(itemText);
+
+                  el.sceneEl.appendChild(scaleItem);
+                  showGameMessage("MEALADON DEFEATED! GRAB THE SCALE!");
+                  
+                  el.setAttribute('visible', 'false');
+                }, 1000);
+              }
+            }
+          });
+
+          if (window.bossFartPoisoned && !this.fartIntervalStarted) {
+            this.fartIntervalStarted = true;
+            var self = this;
+            this.fartPoisonInterval = setInterval(function() {
+              if (window.bossHP > 0 && window.bossActive) {
+                window.bossHP = Math.max(0, window.bossHP - 5);
+                document.getElementById('boss-hp-fill').style.width = (window.bossHP / window.bossMaxHP * 100) + '%';
+                
+                if (window.bossFrozenTime <= time) {
+                  bossVisual.setAttribute('color', '#7CB342');
+                  setTimeout(function() {
+                    bossVisual.setAttribute('color', '#8D6E63');
+                  }, 150);
+                }
+              } else {
+                clearInterval(self.fartPoisonInterval);
+                self.fartIntervalStarted = false;
+              }
+            }, 1000);
+          }
+
+          if (window.bossFrozenTime > time) {
+            return; 
+          } else if (window.bossFrozenTime > 0 && window.bossFrozenTime <= time) {
+            window.bossFrozenTime = 0;
+            bossVisual.setAttribute('color', window.bossFartPoisoned ? '#8D6E63' : '#78909C');
+          }
+
+          if (time > this.nextAttackTime) {
+            this.nextAttackTime = time + 2000;
+            playSynthSound('boss-shoot');
+
+            var waterBullet = document.createElement('a-sphere');
+            waterBullet.setAttribute('class', 'boss-bullet');
+            waterBullet.setAttribute('radius', '0.5');
+            waterBullet.setAttribute('color', '#00E5FF');
+            waterBullet.setAttribute('material', 'emissive: #00E5FF; emissiveIntensity: 2; opacity: 0.85; transparent: true');
+            
+            var shootStart = new THREE.Vector3(bossPos.x, bossPos.y + 1.5, bossPos.z - 2.5);
+            waterBullet.setAttribute('position', shootStart);
+            el.sceneEl.appendChild(waterBullet);
+
+            var destPos = { x: playerPos.x, y: playerPos.y, z: playerPos.z };
+            waterBullet.setAttribute('animation', 'property: position; to: ' + destPos.x + ' ' + destPos.y + ' ' + destPos.z + '; dur: 2200; easing: linear');
+
+            setTimeout(function() {
+              if (waterBullet.parentNode) waterBullet.parentNode.removeChild(waterBullet);
+            }, 3000);
+          }
+
+          var bossBullets = document.querySelectorAll('.boss-bullet');
+          bossBullets.forEach(function(bullet) {
+            var bulletPos = bullet.object3D.position;
+            if (bulletPos.distanceTo(playerPos) < 2.5) {
+              takePlayerDamage(15);
+              if (bullet.parentNode) bullet.parentNode.removeChild(bullet);
+            }
+          });
+
+          var scaleItem = document.getElementById('mythical-scale');
+          if (scaleItem) {
+            var scalePos = scaleItem.object3D.position;
+            if (playerPos.distanceTo(scalePos) < 3) {
+              scaleItem.parentNode.removeChild(scaleItem);
+              playSynthSound('scale');
+              showGameMessage("VICTORY! YOU TAMED THE MEALADON!");
+              
+              var winBanner = document.createElement('div');
+              winBanner.style.position = 'fixed';
+              winBanner.style.top = '0';
+              winBanner.style.left = '0';
+              winBanner.style.width = '100%';
+              winBanner.style.height = '100%';
+              winBanner.style.background = 'rgba(10,10,15,0.95)';
+              winBanner.style.color = '#FFD700';
+              winBanner.style.zIndex = '10001';
+              winBanner.style.display = 'flex';
+              winBanner.style.flexDirection = 'column';
+              winBanner.style.justifyContent = 'center';
+              winBanner.style.alignItems = 'center';
+              winBanner.style.fontFamily = 'sans-serif';
+              
+              winBanner.innerHTML = '<h1 style="font-size: 50px; text-shadow: 0 0 20px #FFD700; font-family: \'Orbitron\', sans-serif;">🏆 VICTORY! 🏆</h1>' +
+                                    '<p style="font-size: 24px; color: #FFF; margin: 20px 0; font-family: sans-serif;">You successfully defeated and tamed the Legendary MEALADON!</p>' +
+                                    '<button id="winResetBtn" style="font-size: 24px; padding: 15px 30px; background: #FFD700; color: #000; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;">PLAY AGAIN</button>';
+              document.body.appendChild(winBanner);
+              
+              document.getElementById('winResetBtn').addEventListener('click', function() {
+                winBanner.parentNode.removeChild(winBanner);
+                resetGame();
+              });
+            }
+          }
+        }
+      });
     </script>
   </head>
   <body>
+    <!-- HUD overlays -->
+    <div id="hud">HP: <span id="hud-hp">100</span></div>
+    <div id="weapon-hud">Weapon: <span id="hud-weapon-name">Default Blaster</span></div>
+    <div id="boss-hud">
+      MEALADON
+      <div id="boss-hp-bar"><div id="boss-hp-fill"></div></div>
+    </div>
+    <div id="message-hud"></div>
+    <div id="crosshair"></div>
+    <div id="game-over">
+      <h1>GAME OVER</h1>
+      <button id="replayBtn">REPLAY</button>
+    </div>
+
     <!-- 스마트폰 센서를 켜기 위한 마법의 시작 화면! -->
     <div id="startMenu" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
       <h1 style="color:#00FFFF; font-family:sans-serif; text-align:center; padding:20px;">Weapon Museum 3D</h1>
@@ -277,19 +999,56 @@
       <!-- ======================================================== -->
       <a-plane position="0 0.05 0" rotation="-90 0 0" width="8" height="200" color="#8b0000"></a-plane>
 
-      <a-entity position="0 1.6 40">
-        <!-- 하늘로 날아오를 수 있게 fly 주기! -->
-        <a-camera look-controls wasd-controls="acceleration: 150; fly: true" footsteps mobile-walk position="0 0 0">
-          <a-cursor color="#FFF"></a-cursor>
+      <a-entity position="0 1.6 40" id="player-rig">
+        <a-camera id="player-camera" look-controls wasd-controls="acceleration: 150; fly: true" footsteps mobile-walk position="0 0 0">
+          <a-cursor color="#FFF" raycaster="objects: .clickable, .clickable-weapon, #boss-cage, #mythical-scale"></a-cursor>
           
-          <!-- 내 손에 들려있는 무기! (클릭 시 뒤로 튕기는 반동 모션) -->
-          <a-entity position="0.5 -0.5 -1" animation__recoil="property: position; dir: alternate; from: 0.5 -0.5 -1; to: 0.5 -0.5 -0.8; startEvents: click; dur: 80; loop: 1">
-            <a-cylinder radius="0.04" height="0.8" rotation="90 0 0" color="#222" metalness="0.8"></a-cylinder>
-            <a-box position="0 -0.1 0.2" width="0.15" height="0.3" depth="0.4" color="#111"></a-box>
-            <!-- 빛나는 총구 -->
-            <a-cone position="0 0 -0.4" radius-bottom="0.06" radius-top="0" height="0.2" rotation="-90 0 0" color="#00FFFF" material="emissive: #00FFFF; emissiveIntensity: 2"></a-cone>
+          <!-- 내 손에 들려있는 무기 컨테이너! -->
+          <a-entity id="hand-weapon" position="0.4 -0.35 -0.6" rotation="0 0 0">
+            <a-entity position="0 0 0">
+              <a-cylinder radius="0.03" height="0.6" rotation="90 0 0" color="#222" metalness="0.8"></a-cylinder>
+              <a-box position="0 -0.08 0.15" width="0.1" height="0.2" depth="0.3" color="#111"></a-box>
+              <a-cone position="0 0 -0.3" radius-bottom="0.04" radius-top="0" height="0.15" rotation="-90 0 0" color="#00FFFF" material="emissive: #00FFFF; emissiveIntensity: 2"></a-cone>
+            </a-entity>
           </a-entity>
         </a-camera>
+      </a-entity>
+
+      <!-- ================== BOSS ARENA (MEALADON) ================== -->
+      <!-- Boss Cage (Forcefield) -->
+      <a-cylinder id="boss-cage" position="0 3 -40" radius="7" height="6" color="#FF0000" material="opacity: 0.35; transparent: true; side: double" class="clickable">
+        <a-text value="SHOOT CAGE TO UNLEASH MEALADON" position="0 3.5 0" align="center" color="#FF0000" scale="4 4 4" rotation="0 0 0" side="double"></a-text>
+        <a-text value="SHOOT CAGE TO UNLEASH MEALADON" position="0 3.5 0" align="center" color="#FF0000" scale="4 4 4" rotation="0 180 0" side="double"></a-text>
+      </a-cylinder>
+
+      <!-- Boss Monster Entity -->
+      <a-entity id="boss-monster" position="0 0 -40" boss-monster>
+        <!-- The visual model of Mealadon Shark -->
+        <a-entity id="boss-visual" position="0 2 0" rotation="0 0 0">
+          <!-- Main Body -->
+          <a-cone radius-bottom="1.5" radius-top="0.2" height="5" rotation="-90 0 0" color="#78909C" metalness="0.3"></a-cone>
+          <!-- Head / Snout -->
+          <a-sphere position="0 0 -2.5" radius="1.4" color="#78909C"></a-sphere>
+          <!-- Mouth interior -->
+          <a-box position="0 -0.5 -2.4" width="1.2" height="0.6" depth="0.8" color="#FF3D00"></a-box>
+          <!-- Sharp White Teeth -->
+          <a-cone position="-0.4 -0.3 -2.6" radius-bottom="0.08" radius-top="0" height="0.25" rotation="180 0 0" color="#FFF"></a-cone>
+          <a-cone position="-0.2 -0.3 -2.7" radius-bottom="0.08" radius-top="0" height="0.25" rotation="180 0 0" color="#FFF"></a-cone>
+          <a-cone position="0 -0.3 -2.8" radius-bottom="0.08" radius-top="0" height="0.25" rotation="180 0 0" color="#FFF"></a-cone>
+          <a-cone position="0.2 -0.3 -2.7" radius-bottom="0.08" radius-top="0" height="0.25" rotation="180 0 0" color="#FFF"></a-cone>
+          <a-cone position="0.4 -0.3 -2.6" radius-bottom="0.08" radius-top="0" height="0.25" rotation="180 0 0" color="#FFF"></a-cone>
+          <!-- Glowing Red Eyes -->
+          <a-sphere position="-0.6 0.5 -2.9" radius="0.2" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 3"></a-sphere>
+          <a-sphere position="0.6 0.5 -2.9" radius="0.2" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 3"></a-sphere>
+          <!-- Shark Fin -->
+          <a-cone position="0 1.4 0.2" radius-bottom="0.4" radius-top="0.05" height="1.8" rotation="15 0 0" color="#546E7A"></a-cone>
+          <!-- Side Fins -->
+          <a-box position="-1.8 -0.2 -0.5" width="1.5" height="0.1" depth="0.6" rotation="0 20 -20" color="#546E7A"></a-box>
+          <a-box position="1.8 -0.2 -0.5" width="1.5" height="0.1" depth="0.6" rotation="0 -20 20" color="#546E7A"></a-box>
+          <!-- Tail Fin -->
+          <a-cone position="0 0 2.8" radius-bottom="0.6" radius-top="0" height="1.5" rotation="90 0 0" color="#546E7A"></a-cone>
+          <a-box position="0 0 3.3" width="0.1" height="2" depth="0.8" rotation="0 0 45" color="#546E7A"></a-box>
+        </a-entity>
       </a-entity>
 
       <!-- 박물관 벽 -->
